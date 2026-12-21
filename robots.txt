@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+
+Sitemap: https://dzhonsnou2-byte.github.io/cherdak-vedmy/sitemap.xml
