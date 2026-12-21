@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200">
+<defs>
+ <linearGradient id="bone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6ddd2"/><stop offset=".55" stop-color="#b9ada5"/><stop offset="1" stop-color="#514448"/></linearGradient>
+ <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="8"/><feDisplacementMap in="SourceGraphic" scale="17"/></filter>
+ <filter id="blur"><feGaussianBlur stdDeviation="2"/></filter>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".68" filter="url(#rough)">
+ <path d="M-90 190 C210 10 300 420 570 260 S930 -60 1170 170 1440 430 1700 160" stroke="url(#bone)" stroke-width="42"/>
+ <path d="M-120 235 C190 40 310 460 590 290 S950 -20 1190 205 1470 470 1710 200" stroke="#e1d7ce" stroke-width="8"/>
+ <path d="M-80 1040 C180 820 320 1190 570 990 S920 690 1160 900 1430 1120 1710 850" stroke="url(#bone)" stroke-width="55"/>
+ <path d="M-100 1090 C180 870 340 1220 600 1020 S950 730 1190 940 1470 1160 1710 890" stroke="#d9cec5" stroke-width="9"/>
+ <path d="M220 -100 C80 180 450 280 280 510 S60 780 250 950" stroke="#c9bdb5" stroke-width="23"/>
+ <path d="M1380 -100 C1190 170 1500 320 1320 560 S1130 850 1340 1040" stroke="#c9bdb5" stroke-width="28"/>
+</g>
+<g fill="none" stroke="#b93643" stroke-width="3" opacity=".5">
+ <path d="M300 330l-90 -80m90 80l-35 -120m35 120l85 -100m-85 100l110 30m-110 -30l-70 90m70 -90l-20 115m20 -115l-110 -10"/>
+ <path d="M1250 780l-90 -80m90 80l-35 -120m35 120l85 -100m-85 100l110 30m-110 -30l-70 90m70 -90l-20 115m20 -115l-110 -10"/>
+</g>
+<g fill="#b93643" opacity=".5">
+ <circle cx="300" cy="330" r="8"/><circle cx="210" cy="250" r="5"/><circle cx="385" cy="230" r="4"/><circle cx="410" cy="360" r="6"/>
+ <circle cx="1250" cy="780" r="8"/><circle cx="1160" cy="700" r="5"/><circle cx="1335" cy="680" r="4"/><circle cx="1360" cy="810" r="6"/>
+</g>
+<g fill="#d8cdc4" opacity=".18"><circle cx="90" cy="500" r="3"/><circle cx="140" cy="540" r="2"/><circle cx="1490" cy="330" r="3"/><circle cx="1450" cy="380" r="2"/><circle cx="720" cy="90" r="2"/><circle cx="820" cy="1120" r="3"/></g>
+</svg>
