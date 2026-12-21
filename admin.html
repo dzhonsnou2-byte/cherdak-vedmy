@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Панель управления — Чердак ведьмы</title>
+<style>
+:root{--bg:#0b0a0b;--panel:#171315;--line:#493039;--red:#92333e;--text:#eee8e5;--muted:#b9adaf}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#24151b 0,transparent 45%),var(--bg);color:var(--text);font-family:Georgia,serif}.wrap{width:min(1000px,92%);margin:38px auto 70px}a{color:#d78a91;text-decoration:none}.top,.row{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}h1{font-size:clamp(34px,6vw,56px);font-weight:normal;margin:35px 0 8px}h2{font-size:23px;font-weight:normal;margin:0 0 15px}p{color:var(--muted);line-height:1.65}.panel{border:1px solid var(--line);background:rgba(23,19,21,.95);padding:clamp(18px,4vw,28px);margin:22px 0}.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 17px;border:1px solid #a74350;color:#fff;background:var(--red);cursor:pointer;text-decoration:none;font:12px Arial;letter-spacing:.07em;min-height:42px}.btn.secondary{background:transparent}.btn.danger{background:#27171a;border-color:#74404a;color:#efb9bd}.btn:disabled{opacity:.45;cursor:not-allowed}input[type=email],input[type=password]{display:block;width:100%;max-width:440px;background:#0d0b0c;border:1px solid var(--line);padding:14px;color:var(--text);margin:8px 0 16px;font:15px Arial}label{font:12px Arial;letter-spacing:.05em;color:#d7c7c9}.muted{font:12px Arial;color:#9b8e91}.notice{border-left:3px solid #a3313d;padding:12px 16px;background:#21171b;color:#c9babc;line-height:1.6}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:13px;margin-top:18px}.item{border:1px solid var(--line);padding:8px;background:#0f0d0f;min-width:0}.item img{width:100%;height:155px;object-fit:cover;display:block}.item .filename{font:11px Arial;color:#b9adaf;overflow-wrap:anywhere;margin:8px 0}#status{min-height:20px}.hidden{display:none!important}@media(max-width:520px){.wrap{margin-top:22px}.item img{height:130px}}
+</style></head><body><main class="wrap">
+<div class="top"><a href="index.html">← На сайт</a><span class="muted">ЧЕРДАК ВЕДЬМЫ · ADMIN</span></div><h1>Панель управления</h1><p>Загружайте новые работы, удаляйте старые и управляйте портфолио прямо с телефона или компьютера.</p>
+<section class="panel" id="setup"><h2>Подключение не завершено</h2><p>Проверьте файл config.js: в нём должны быть URL и публичный ключ Supabase.</p></section>
+<section class="panel hidden" id="loginPanel"><h2>Вход владельца</h2><p>Войдите с email и паролем пользователя, созданного в Supabase Authentication.</p><form id="loginForm"><label for="email">EMAIL</label><input id="email" type="email" autocomplete="username" required><label for="password">ПАРОЛЬ</label><input id="password" type="password" autocomplete="current-password" required><button class="btn" type="submit">Войти</button></form><p id="loginStatus" class="muted" role="status"></p></section>
+<section class="panel hidden" id="manager"><div class="row"><h2>Галерея работ</h2><button class="btn secondary" id="logout">Выйти</button></div><p>Выберите одно или несколько изображений. Они загрузятся в облако и сразу появятся на главной странице.</p><label class="btn" for="picker">＋ Добавить фотографии</label><input id="picker" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><div class="actions"><button class="btn" id="upload">Загрузить выбранные</button><button class="btn secondary" id="refresh">Обновить список</button></div><p class="muted" id="status">Загрузка списка работ…</p><div class="grid" id="grid"></div></section>
+<section class="notice"><b>Безопасность:</b> загрузка и удаление доступны только после входа. Не публикуйте service_role/secret key и пароль владельца. Фотографии в публичном bucket видны всем посетителям.</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script>
+const $=id=>document.getElementById(id);
+const configured=!!(window.supabase&&window.SUPABASE_URL&&window.SUPABASE_ANON_KEY);
+let client=null,selected=[];
+if(configured){client=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);$('setup').classList.add('hidden');$('loginPanel').classList.remove('hidden');}
+function status(message){$('status').textContent=message;}
+async function refresh(){
+ status('Обновляем галерею…');
+ const {data,error}=await client.storage.from('tattoo-works').list('',{limit:300,sortBy:{column:'created_at',order:'desc'}});
+ if(error){status('Ошибка загрузки: '+error.message);return;}
+ const grid=$('grid');grid.innerHTML='';
+ const files=(data||[]).filter(f=>f.name&&!f.name.startsWith('.'));
+ files.forEach(file=>{
+  const url=client.storage.from('tattoo-works').getPublicUrl(file.name).data.publicUrl;
+  const card=document.createElement('article');card.className='item';
+  const img=document.createElement('img');img.src=url;img.alt='Работа мастера';
+  const name=document.createElement('div');name.className='filename';name.textContent=file.name;
+  const del=document.createElement('button');del.className='btn danger';del.textContent='Удалить';del.type='button';
+  del.addEventListener('click',async()=>{if(!confirm('Удалить эту фотографию из публичной галереи?'))return;del.disabled=true;const {error}=await client.storage.from('tattoo-works').remove([file.name]);if(error){alert('Не удалось удалить: '+error.message);del.disabled=false;}else await refresh();});
+  card.append(img,name,del);grid.append(card);
+ });
+ status('В галерее фотографий: '+files.length);
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginStatus').textContent='Проверяем данные…';const {error}=await client.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){$('loginStatus').textContent='Не удалось войти. Проверьте email и пароль.';return;}$('loginPanel').classList.add('hidden');$('manager').classList.remove('hidden');await refresh();});
+$('logout').addEventListener('click',async()=>{await client.auth.signOut();$('manager').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('loginStatus').textContent='Вы вышли из панели.';});
+$('picker').addEventListener('change',e=>{selected=[...selected,...Array.from(e.target.files)];e.target.value='';status('Выбрано файлов: '+selected.length+'. Нажмите «Загрузить выбранные».');});
+$('upload').addEventListener('click',async()=>{
+ if(!selected.length){status('Сначала выберите фотографии.');return;}
+ $('upload').disabled=true;let done=0,failed=0;
+ for(const file of selected){const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const id=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2);const path=Date.now()+'-'+id+'.'+ext;const {error}=await client.storage.from('tattoo-works').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(error)failed++;else done++;status('Загружено '+done+' из '+selected.length+(failed?'; ошибок: '+failed:''));}
+ selected=[];$('upload').disabled=false;await refresh();status(failed?'Готово: '+done+' загружено, '+failed+' с ошибкой.':'Успешно загружено: '+done+'. Фотографии доступны на сайте.');
+});
+$('refresh').addEventListener('click',refresh);
+(async()=>{if(!configured)return;const {data:{session}}=await client.auth.getSession();if(session){$('loginPanel').classList.add('hidden');$('manager').classList.remove('hidden');await refresh();}})();
+</script></body></html>
